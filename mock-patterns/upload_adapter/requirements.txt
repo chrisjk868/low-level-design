@@ -1,0 +1,58 @@
+Prompt:
+    Design a small class layer that lets a backend initiate direct uploads through different cloud storage providers without exposing
+    provider-specific request shapes to the rest of the application. Extend the design with a server acknowledgement path that synchronizes
+    backend state after the client reports a successful upload.
+
+Requirements:
+
+Functional Requirements:
+- Service should provide a presigned to our client (backend) to upload their file
+- Service should be able to acknowledge successful uploads, and return failures
+
+Non - functional requirements:
+- Service shouldn't expose any provider specific methods to the client (backend)
+- Upload requests should be idempotent
+- Client acknowledgement should be idempotent
+
+Core Entities:
+
+- UploadRequest: Input for UploadProvider
+    ownerId: string
+    uploadId: string
+    contentType: string
+    size: int
+    expireTime: int
+
+- UploadTarget: Exposes the storage provider to client
+    url: String
+
+- UploadInfo: Info on upload status
+    status: Status
+    expiration: int
+    size: int
+
+- UploadRecord: Uploaded record that UploadService keeps track of 
+    ownerId: string
+    uploadId: string
+    provider: string
+    key: string
+    expirationTime: int
+    status: UploadStatus
+    version: int
+
+- UploadProvider (Interface): Adapter for different providers ~ dependency for our UploadService
+    + createUploadTarget(UploadRequest request) -> UploadTarget (presigned url)
+    + checkUpload(String key)
+
+- UploadRepo: Tracks uploaded files
+    + storeUpload(UploadRequest request, String key, String provider)
+    + checkUpload(String uploadId)
+    + updateUpload(String uploadId, UploadRecord record, int expectedVersion) -> bool
+
+- UploadService: Facade or orchestrator for the entire upload flow
+    defaultProvider: str
+    providers: dict(string, uploadProviders)
+    repo: UploadRepo
+
+    + createUploadTarget(UploadRequest request, String provider) -> UploadTarget (presigned url)
+    + acknowledgeUpload(String uploadId) -> UploadInfo

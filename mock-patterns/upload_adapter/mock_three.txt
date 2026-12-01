@@ -1,0 +1,7 @@
+Prompt:
+    Design a small class layer that lets a backend initiate direct uploads through different cloud storage providers without exposing
+    provider-specific request shapes to the rest of the application. Extend the design with a server acknowledgement path that synchronizes
+    backend state after the client reports a successful upload.
+
+
+    

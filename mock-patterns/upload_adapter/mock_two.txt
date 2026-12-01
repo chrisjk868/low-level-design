@@ -1,0 +1,57 @@
+Prompt:
+    Design a small class layer that lets a backend initiate direct uploads through different cloud storage providers without exposing
+    provider-specific request shapes to the rest of the application. Extend the design with a server acknowledgement path that synchronizes
+    backend state after the client reports a successful upload.
+
+Functional Requirements:
+- Client should be able to request for an upload and receive a URL to upload their files
+- Client can acknowledge their file upload and our service will keep track of their uploads
+
+Entities:
+- UploadStatus
+    PENDING
+    FAILED
+    DONE
+
+- UploadTarget:
+    url: str
+
+- UploadRequest:
+    uploadId: str
+    fileName: str
+    fileType: str
+    size: int
+    expireTime: int
+
+- UploadRecord:
+    uploadId: str
+    provider: str
+    fileName: str
+    fileType: str
+    size: int
+    status: UploadStatus
+    expireTime: int
+
+- UploadInfo
+    size: int
+    status: UploadStatus
+
+- UploadService
+    default: str 
+    providers: dict(str: UploadProvider)
+    repo: UploadRepo
+
+    + createUploadTarget(request: UploadRequest) -> UploadTarget
+    + acknowledgeUpload(uploadId: str) -> UploadInfo
+
+- UploadRepo
+    records: dict(uploadId, UploadRecord)
+
+    + getRecord(uploadId: str) -> UploadRecord
+    + saveRecord(uploadId: str, record: UploadRecord) -> None
+    + updateRecord(uploadId: str, record: UploadRecord) -> bool
+
+- UploadProvider (Interface):
+
+    + createUploadTarget(request: UploadRequest) -> UploadInfo
+    + checkUploaded(key: str) -> bool

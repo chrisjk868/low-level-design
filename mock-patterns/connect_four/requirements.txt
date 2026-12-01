@@ -1,0 +1,29 @@
+Prompt:
+"Build the object-oriented design for a two-player Connect Four game.
+Players take turns dropping discs into a 7-column, 6-row board. 
+The first to align four of their own discs vertically, horizontally, or diagonally wins."
+
+Requirements:
+- Game supports 2 Players taking alternate turns
+- Game supports adding a tile into a specific position on the Grid where it will fall to the lowest possible position within a column
+- Game should detect if one of the Players win by aligning four of their own discs vertically, horizontally, or diagonally wins.
+- Game should detect if it is draw. Meaning all board positions are filled wih no 4 tiles being connected.
+- Game will disallows
+  - Illegal tile placement
+  - Players moving out of turn
+  - Moving after the game is over
+- Grid should be 7 by 6
+
+Core Entities & Relationships:
+- Game:
+    - Could adopt a Facade pattern here because it is orchestrator that tacks Player, Grid, and state of the Game (started, ended, in progress)
+    - Player will take turns interacting with the Game object placing discs into the Grid, and Game will track which Player turn it is
+    - After each valid Player move Game will validate if that move resulted in a Win for that player or not
+
+- Grid:
+    - Hold Discs that are place by either player in the game
+    - If a disc is placed at a column it falls to the the lowest row
+    - Can check if there are any position on the board which has 4 connected for either Player
+
+- Player:
+    - A Person in the game thats making moves on the grid
